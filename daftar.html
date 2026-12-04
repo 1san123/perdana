@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Buat akun</h1>
+    <p class="sub">Daftar dengan email dan password.</p>
+
+    <p id="pesan" class="pesan" role="alert"></p>
+
+    <form id="form-daftar">
+      <label for="email">Email</label>
+      <input type="email" id="email" autocomplete="email" placeholder="nama@email.com" required>
+
+      <label for="password">Password</label>
+      <div class="pw-wrap">
+        <input type="password" id="password" autocomplete="new-password" placeholder="Minimal 6 karakter" minlength="6" required>
+        <button type="button" class="pw-toggle" id="toggle-pw">Lihat</button>
+      </div>
+
+      <label for="konfirmasi">Ulangi password</label>
+      <input type="password" id="konfirmasi" autocomplete="new-password" placeholder="Ketik password sekali lagi" required>
+
+      <button type="submit" id="btn-daftar">Daftar</button>
+    </form>
+
+    <p class="alt">Sudah punya akun? <a href="index.html">Masuk</a></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    const form = document.getElementById("form-daftar");
+    const pesan = document.getElementById("pesan");
+    const btn = document.getElementById("btn-daftar");
+    const inputPw = document.getElementById("password");
+
+    document.getElementById("toggle-pw").addEventListener("click", (e) => {
+      const tampil = inputPw.type === "password";
+      inputPw.type = tampil ? "text" : "password";
+      e.target.textContent = tampil ? "Sembunyi" : "Lihat";
+    });
+
+    function tampilkan(teks, jenis) {
+      pesan.textContent = teks;
+      pesan.className = "pesan " + jenis;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      pesan.className = "pesan";
+
+      const email = document.getElementById("email").value.trim();
+      const password = inputPw.value;
+      const konfirmasi = document.getElementById("konfirmasi").value;
+
+      if (password !== konfirmasi) {
+        tampilkan("Password dan ulangi password tidak sama.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memproses...";
+
+      const { data, error } = await sb.auth.signUp({ email, password });
+
+      if (error) {
+        tampilkan(terjemahError(error.message), "error");
+        btn.disabled = false;
+        btn.textContent = "Daftar";
+        return;
+      }
+
+      if (data.session) {
+        // Confirm email dimatikan: langsung login
+        window.location.href = "dashboard.html";
+      } else {
+        // Confirm email aktif: user harus cek email dulu
+        tampilkan("Akun dibuat. Cek email kamu untuk konfirmasi, lalu login.", "sukses");
+        form.reset();
+        btn.disabled = false;
+        btn.textContent = "Daftar";
+      }
+    });
+  </script>
+</body>
+</html>

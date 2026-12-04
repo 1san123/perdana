@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Dashboard</h1>
+    <p class="sub">Kamu berhasil login.</p>
+
+    <dl class="info">
+      <dt>Email</dt>
+      <dd id="email-user">Memuat...</dd>
+      <dt>Terdaftar sejak</dt>
+      <dd id="tgl-daftar">Memuat...</dd>
+    </dl>
+
+    <button type="button" class="sekunder" id="btn-logout">Keluar</button>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase.js"></script>
+  <script>
+    async function cekLogin() {
+      const { data } = await sb.auth.getSession();
+
+      // Belum login: kembalikan ke halaman login
+      if (!data.session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const user = data.session.user;
+      document.getElementById("email-user").textContent = user.email;
+      document.getElementById("tgl-daftar").textContent =
+        new Date(user.created_at).toLocaleDateString("id-ID", {
+          day: "numeric", month: "long", year: "numeric"
+        });
+    }
+    cekLogin();
+
+    document.getElementById("btn-logout").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>
